@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stok Takip Paneli</title>
+  <style>
+    /* =====================================================
+       KOLAY TASARIM DÜZENLEME ALANI
+       Renkleri değiştirmek için aşağıdaki değişkenleri düzenleyin.
+       ===================================================== */
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --background: #f4f7fb;
+      --surface: #ffffff;
+      --text: #172033;
+      --muted: #718096;
+      --border: #e5eaf2;
+      --danger: #dc2626;
+      --success: #15803d;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: var(--background); color: var(--text); }
+    button, input, select { font: inherit; }
+    .layout { min-height: 100vh; display: grid; grid-template-columns: 245px 1fr; }
+    aside { background: #111827; color: white; padding: 28px 18px; }
+    .brand { font-size: 20px; font-weight: 800; padding: 0 10px 30px; }
+    .brand span { color: #60a5fa; }
+    .nav-label { color: #9ca3af; font-size: 11px; letter-spacing: 1.5px; padding: 10px; }
+    .nav-item { display: block; color: #d1d5db; text-decoration: none; padding: 12px 13px; border-radius: 10px; margin: 5px 0; }
+    .nav-item.active, .nav-item:hover { background: #263449; color: white; }
+    main { padding: 34px; max-width: 1500px; width: 100%; margin: auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 28px; }
+    h1 { margin: 0 0 7px; font-size: 28px; }
+    .subtitle { color: var(--muted); margin: 0; }
+    .button { border: 0; border-radius: 10px; padding: 11px 16px; cursor: pointer; font-weight: 700; }
+    .button-primary { background: var(--primary); color: white; }
+    .button-primary:hover { background: var(--primary-dark); }
+    .button-light { background: #eef2ff; color: #1e40af; }
+    .button-danger { background: #fee2e2; color: var(--danger); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+    .stat, .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+    .stat { padding: 20px; }
+    .stat-label { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+    .stat-value { font-size: 27px; font-weight: 800; }
+    .panel { padding: 22px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 18px; }
+    h2 { font-size: 18px; margin: 0; }
+    .tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .tools input, .tools select, .field input, .field select {
+      border: 1px solid var(--border); border-radius: 9px; padding: 11px 12px; background: white; color: var(--text);
+    }
+    .tools input { flex: 1; min-width: 190px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 14px 10px; border-bottom: 1px solid var(--border); font-size: 13px; }
+    th { color: var(--muted); font-weight: 700; background: #fafbfe; }
+    .pill { display: inline-block; border-radius: 30px; padding: 5px 9px; font-size: 11px; font-weight: 700; }
+    .pill-ok { color: var(--success); background: #dcfce7; }
+    .pill-low { color: #b45309; background: #fef3c7; }
+    .actions { display: flex; gap: 6px; }
+    .small { padding: 7px 9px; font-size: 12px; }
+    .empty { text-align: center; color: var(--muted); padding: 30px; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: #0f172a99; padding: 20px; align-items: center; justify-content: center; }
+    .modal { background: white; width: min(480px, 100%); padding: 24px; border-radius: 18px; }
+    .modal h2 { margin-bottom: 18px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 12px; font-weight: 700; color: #475569; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; }
+    .hint { color: var(--muted); font-size: 12px; margin-top: 16px; line-height: 1.6; }
+    footer { color: var(--muted); font-size: 12px; text-align: center; padding: 22px 0 4px; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { padding: 16px; }
+      .brand { padding: 3px 8px 12px; }
+      .nav-label { display: none; }
+      .nav-item { display: inline-block; margin: 3px; }
+      main { padding: 20px 14px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .table-wrap { overflow-x: auto; }
+      table { min-width: 700px; }
+    }
+    @media (max-width: 480px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .stats { gap: 9px; }
+      .stat { padding: 14px; }
+      .stat-value { font-size: 22px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <!-- SİTE ADINI DEĞİŞTİRMEK İÇİN: aşağıdaki marka yazısını düzenleyin. -->
+      <div class="brand">STOK<span>PANEL</span></div>
+      <div class="nav-label">ANA MENÜ</div>
+      <a class="nav-item active" href="#dashboard">▦　Genel Bakış</a>
+      <a class="nav-item" href="#products">▤　Ürünler</a>
+    </aside>
+
+    <main>
+      <section id="dashboard">
+        <div class="topbar">
+          <div>
+            <!-- ANA BAŞLIĞI BURADAN DEĞİŞTİREBİLİRSİNİZ -->
+            <h1>Stok Yönetimi</h1>
+            <p class="subtitle">Ürünlerinizi kolayca takip edin ve yönetin.</p>
+          </div>
+          <button class="button button-primary" onclick="openModal()">＋ Yeni Ürün Ekle</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="stat-label">Toplam Ürün Çeşidi</div><div class="stat-value" id="totalProducts">0</div></div>
+          <div class="stat"><div class="stat-label">Toplam Stok Adedi</div><div class="stat-value" id="totalUnits">0</div></div>
+          <div class="stat"><div class="stat-label">Kritik Stok</div><div class="stat-value" id="lowStock">0</div></div>
+          <div class="stat"><div class="stat-label">Stok Değeri</div><div class="stat-value" id="stockValue">₺0</div></div>
+        </div>
+      </section>
+
+      <section class="panel" id="products">
+        <div class="panel-head">
+          <h2>Ürün Listesi</h2>
+          <button class="button button-light" onclick="exportCSV()">↓ Excel / CSV İndir</button>
+        </div>
+        <div class="tools">
+          <input id="search" type="search" placeholder="Ürün adı, kodu veya kategori ara..." oninput="render()">
+          <select id="filter" onchange="render()">
+            <option value="all">Tüm ürünler</option>
+            <option value="low">Kritik stoktakiler</option>
+            <option value="ok">Stokta yeterli olanlar</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ÜRÜN ADI</th><th>ÜRÜN KODU</th><th>KATEGORİ</th><th>STOK</th><th>BİRİM FİYAT</th><th>DURUM</th><th>İŞLEMLER</th></tr></thead>
+            <tbody id="productRows"></tbody>
+          </table>
+          <div class="empty" id="emptyState" hidden>Henüz ürün eklenmemiş. Başlamak için “Yeni Ürün Ekle” butonuna tıklayın.</div>
+        </div>
+        <p class="hint">Bilgi: Bu başlangıç sürümü verileri kullandığınız tarayıcıda saklar. Tarayıcı verilerini silerseniz kayıtlar kaybolabilir. GitHub Pages üzerinde yayınlandığında kullanıcılar arasında ortak bir veritabanı oluşmaz.</p>
+      </section>
+      <footer>© <span id="year"></span> STOKPANEL · Stok yönetim sistemi</footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h2 id="modalTitle">Yeni Ürün Ekle</h2>
+      <form id="productForm">
+        <input type="hidden" id="editId">
+        <div class="form-grid">
+          <div class="field full"><label for="name">Ürün adı *</label><input id="name" required maxlength="80" placeholder="Örn. Telefon kılıfı"></div>
+          <div class="field"><label for="code">Ürün kodu</label><input id="code" maxlength="40" placeholder="URN-001"></div>
+          <div class="field"><label for="category">Kategori</label><input id="category" maxlength="40" placeholder="Aksesuar"></div>
+          <div class="field"><label for="quantity">Stok adedi *</label><input id="quantity" type="number" min="0" step="1" required value="0"></div>
+          <div class="field"><label for="price">Birim fiyat (₺)</label><input id="price" type="number" min="0" step="0.01" value="0"></div>
+          <div class="field"><label for="minimum">Kritik stok sınırı</label><input id="minimum" type="number" min="0" step="1" value="5"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="button button-light" onclick="closeModal()">Vazgeç</button>
+          <button type="submit" class="button button-primary">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================
+       KOLAY DÜZENLEME ALANI
+       Örnek ürünleri değiştirmek isterseniz bu listeyi düzenleyin.
+       İlk açılışta örnek ürünler gelir. Kendi ürünlerinizi panelden ekleyin.
+       ===================================================== */
+    const starterProducts = [
+      { id: 1, name: "Örnek Ürün 1", code: "URN-001", category: "Genel", quantity: 24, price: 150, minimum: 5 },
+      { id: 2, name: "Örnek Ürün 2", code: "URN-002", category: "Genel", quantity: 3, price: 220, minimum: 5 }
+    ];
+
+    const STORAGE_KEY = "stokpanel_products_v1";
+    let products = loadProducts();
+
+    function loadProducts() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : starterProducts;
+      } catch (error) {
+        return starterProducts;
+      }
+    }
+    function saveProducts() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+    }
+    function money(value) {
+      return new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 2 }).format(value || 0);
+    }
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+    function render() {
+      const term = document.getElementById("search").value.toLocaleLowerCase("tr-TR");
+      const filter = document.getElementById("filter").value;
+      const filtered = products.filter(p => {
+        const matches = [p.name, p.code, p.category].join(" ").toLocaleLowerCase("tr-TR").includes(term);
+        const isLow = Number(p.quantity) <= Number(p.minimum);
+        return matches && (filter === "all" || (filter === "low" && isLow) || (filter === "ok" && !isLow));
+      });
+      document.getElementById("productRows").innerHTML = filtered.map(p => {
+        const low = Number(p.quantity) <= Number(p.minimum);
+        return `<tr>
+          <td><strong>${escapeHTML(p.name)}</strong></td>
+          <td>${escapeHTML(p.code || "-")}</td>
+          <td>${escapeHTML(p.category || "-")}</td>
+          <td><strong>${Number(p.quantity)}</strong></td>
+          <td>${money(Number(p.price))}</td>
+          <td><span class="pill ${low ? "pill-low" : "pill-ok"}">${low ? "Kritik stok" : "Yeterli"}</span></td>
+          <td><div class="actions">
+            <button class="button button-light small" onclick="changeStock(${p.id}, -1)" title="Bir azalt">−</button>
+            <button class="button button-light small" onclick="changeStock(${p.id}, 1)" title="Bir artır">＋</button>
+            <button class="button button-light small" onclick="editProduct(${p.id})">Düzenle</button>
+            <button class="button button-danger small" onclick="deleteProduct(${p.id})">Sil</button>
+          </div></td>
+        </tr>`;
+      }).join("");
+      document.getElementById("emptyState").hidden = filtered.length > 0;
+      document.getElementById("totalProducts").textContent = products.length;
+      document.getElementById("totalUnits").textContent = products.reduce((sum, p) => sum + Number(p.quantity), 0);
+      document.getElementById("lowStock").textContent = products.filter(p => Number(p.quantity) <= Number(p.minimum)).length;
+      document.getElementById("stockValue").textContent = money(products.reduce((sum, p) => sum + Number(p.quantity) * Number(p.price), 0));
+    }
+    function openModal(product) {
+      document.getElementById("productForm").reset();
+      document.getElementById("editId").value = product ? product.id : "";
+      document.getElementById("modalTitle").textContent = product ? "Ürünü Düzenle" : "Yeni Ürün Ekle";
+      if (product) {
+        ["name", "code", "category", "quantity", "price", "minimum"].forEach(key => {
+          document.getElementById(key).value = product[key] ?? "";
+        });
+      } else {
+        document.getElementById("minimum").value = 5;
+        document.getElementById("quantity").value = 0;
+        document.getElementById("price").value = 0;
+      }
+      document.getElementById("modalBackdrop").style.display = "flex";
+      document.getElementById("name").focus();
+    }
+    function closeModal() { document.getElementById("modalBackdrop").style.display = "none"; }
+    function editProduct(id) {
+      const product = products.find(p => p.id === id);
+      if (product) openModal(product);
+    }
+    document.getElementById("productForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const id = document.getElementById("editId").value;
+      const product = {
+        id: id ? Number(id) : Date.now(),
+        name: document.getElementById("name").value.trim(),
+        code: document.getElementById("code").value.trim(),
+        category: document.getElementById("category").value.trim(),
+        quantity: Number(document.getElementById("quantity").value),
+        price: Number(document.getElementById("price").value),
+        minimum: Number(document.getElementById("minimum").value)
+      };
+      if (id) products = products.map(p => p.id === Number(id) ? product : p);
+      else products.push(product);
+      saveProducts();
+      render();
+      closeModal();
+    });
+    function changeStock(id, amount) {
+      products = products.map(p => p.id === id ? { ...p, quantity: Math.max(0, Number(p.quantity) + amount) } : p);
+      saveProducts(); render();
+    }
+    function deleteProduct(id) {
+      const product = products.find(p => p.id === id);
+      if (!product || !confirm(`“${product.name}” ürününü silmek istediğinize emin misiniz?`)) return;
+      products = products.filter(p => p.id !== id);
+      saveProducts(); render();
+    }
+    function exportCSV() {
+      const headers = ["Ürün Adı", "Ürün Kodu", "Kategori", "Stok Adedi", "Birim Fiyat", "Kritik Stok Sınırı"];
+      const rows = products.map(p => [p.name, p.code, p.category, p.quantity, p.price, p.minimum]);
+      const csv = [headers, ...rows].map(row => row.map(value => `"${String(value ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url; link.download = "stok-listesi.csv"; link.click();
+      URL.revokeObjectURL(url);
+    }
+    document.getElementById("modalBackdrop").addEventListener("click", event => {
+      if (event.target.id === "modalBackdrop") closeModal();
+    });
+    document.getElementById("year").textContent = new Date().getFullYear();
+    render();
+  </script>
+</body>
+</html>
